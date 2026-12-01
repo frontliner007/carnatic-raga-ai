@@ -754,6 +754,7 @@ async function startRecording() {
           body: wavBlob,
         });
         const data = await res.json();
+        if (!isRecording) return;
         if (data && data.top && data.top.raga_name !== "No Singing Detected") {
           liveTonicHz = data.tonic_hz || liveTonicHz;
           const tSec = parseFloat((totalLen / audioContext.sampleRate).toFixed(1));
@@ -966,6 +967,12 @@ function renderResults(data, isLive = false) {
   document.getElementById("winnerName").innerText = top.raga_name.toUpperCase();
   document.getElementById("winnerConf").innerText = `${Math.round(top.confidence * 100)}% Confidence`;
   document.getElementById("winnerDesc").innerText = top.description;
+
+  const sumTitle = document.getElementById("liveRagaSummaryTitle");
+  const sumSub = document.getElementById("liveRagaSummarySub");
+  const c2 = (data.candidates && data.candidates[1]) ? ` | #2: ${data.candidates[1].raga_name} (${Math.round(data.candidates[1].confidence * 100)}%)` : "";
+  if (sumTitle) sumTitle.innerHTML = `<span style="color:#10b981;">🎵 ${top.raga_name}</span> <span style="font-size:0.9rem; color:#f59e0b;">(${Math.round(top.confidence * 100)}%)</span>`;
+  if (sumSub) sumSub.innerText = `Swaras: ${(top.detected_swaras || []).join(", ") || "--"}${c2}`;
 
   const noteNames = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
   const midi = Math.round(69 + 12 * Math.log2(data.tonic_hz / 440));
