@@ -1,0 +1,9 @@
+services:
+  - type: web
+    name: carnatic-raga-ai
+    runtime: docker
+    plan: starter
+    healthCheckPath: /
+    envVars:
+      - key: PORT
+        value: 10000
